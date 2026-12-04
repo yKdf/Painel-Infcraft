@@ -16,7 +16,7 @@ Você pode conferir a versão pelo nome da branch atual.
 <details>
 <summary>Upgrade PHP</summary>
 
-Antes de prosseguir, certifique-se de que sua versão do PHP esteja atualizada para 8.2 ou superior. Siga os passos abaixo:
+Use o PHP 8.3 para os comandos de implantação deste guia. As versões de Laravel e Monolog fixadas no `composer.lock` emitem avisos de depreciação no PHP 8.4 e posteriores. Siga os passos abaixo:
 
 1. Atualize a lista de pacotes:
 ```bash
@@ -43,10 +43,12 @@ sudo apt update
 sudo apt install -y php8.3
 ```
 
-6. Verifique a versão do PHP:
+6. Verifique se o comando `php` usa a versão 8.3:
 ```bash
 php -v
 ```
+
+Se `php` apontar para outra versão, use `php8.3` nos comandos do Artisan e execute o Composer com `php8.3 "$(command -v composer)"`. O PHP-FPM e os workers da fila têm configurações próprias de versão.
 
 </details>
 

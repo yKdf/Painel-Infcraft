@@ -41,7 +41,9 @@ export default () => {
     if (skipScripts && !['installing', 'install_failed', 'reinstall_failed'].includes(status ?? '')) {
         return (
             <TitledGreyBox title={'Reinstale o servidor'}>
-                <p css={tw`text-sm`}>A reinstalação está desativada porque este servidor ignora o script de instalação.</p>
+                <p css={tw`text-sm`}>
+                    A reinstalação está desativada porque este servidor ignora o script de instalação.
+                </p>
             </TitledGreyBox>
         );
     }
