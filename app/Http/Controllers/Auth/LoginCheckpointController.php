@@ -72,9 +72,9 @@ class LoginCheckpointController extends AbstractLoginController
             }
         } else {
             $decrypted = $this->encrypter->decrypt($user->totp_secret);
-            $oldTimestamp = $user->totp_authenticated_at
-                ? (int) floor($user->totp_authenticated_at->unix() / $this->google2FA->getKeyRegeneration())
-                : null;
+            $step = $this->google2FA->getKeyRegeneration();
+            $previous = $user->totp_authenticated_at;
+            $oldTimestamp = $previous ? intdiv($previous->unix(), $step) : 0;
 
             $verified = $this->google2FA->verifyKeyNewer(
                 $decrypted,
@@ -83,8 +83,13 @@ class LoginCheckpointController extends AbstractLoginController
                 config('pterodactyl.auth.2fa.window') ?? 1,
             );
 
-            if ($verified !== false) {
-                $user->update(['totp_authenticated_at' => Carbon::now()]);
+            if ($verified !== false && User::query()
+                ->whereKey($user->id)
+                ->where('totp_authenticated_at', $user->getRawOriginal('totp_authenticated_at'))
+                ->where('totp_secret', $user->totp_secret)
+                ->where('use_totp', true)
+                ->update(['totp_authenticated_at' => Carbon::createFromTimestamp($verified * $step, config('app.timezone'))])
+            ) {
 
                 Event::dispatch(new ProvidedAuthenticationToken($user));
 
@@ -105,9 +110,7 @@ class LoginCheckpointController extends AbstractLoginController
     {
         foreach ($user->recoveryTokens as $token) {
             if (password_verify($value, $token->token)) {
-                $token->delete();
-
-                return true;
+                return $user->recoveryTokens()->whereKey($token->getKey())->delete() === 1;
             }
         }
 

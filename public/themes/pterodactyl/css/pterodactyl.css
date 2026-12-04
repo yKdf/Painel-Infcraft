@@ -835,3 +835,21 @@ pre {
 }
 
 
+.row.equal-height {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.row.equal-height > [class*="col-"] {
+    display: flex;
+}
+
+.row.equal-height .box {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.row.equal-height .box-body {
+    flex: 1;
+}

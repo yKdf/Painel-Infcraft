@@ -38,6 +38,22 @@ class Task extends Model
     public const ACTION_POWER = 'power';
     public const ACTION_COMMAND = 'command';
     public const ACTION_BACKUP = 'backup';
+    public const POWER_ACTIONS = ['start', 'stop', 'restart', 'kill'];
+
+    public static function permissionForAction(string $action, ?string $payload): ?string
+    {
+        return match ($action) {
+            self::ACTION_COMMAND => Permission::ACTION_CONTROL_CONSOLE,
+            self::ACTION_BACKUP => Permission::ACTION_BACKUP_CREATE,
+            self::ACTION_POWER => match ($payload) {
+                'start' => Permission::ACTION_CONTROL_START,
+                'stop', 'kill' => Permission::ACTION_CONTROL_STOP,
+                'restart' => Permission::ACTION_CONTROL_RESTART,
+                default => null,
+            },
+            default => null,
+        };
+    }
 
     /**
      * The table associated with the model.

@@ -96,7 +96,10 @@ export default () => {
                         <Switch
                             name={'show_all_servers'}
                             defaultChecked={showOnlyAdmin}
-                            onChange={() => setShowOnlyAdmin((s) => !s)}
+                            onChange={() => {
+                                setPage(1);
+                                setShowOnlyAdmin((s) => !s);
+                            }}
                         />
                     </div>
                 )}

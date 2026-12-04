@@ -149,6 +149,7 @@ export interface Props {
     onModeChanged: (mode: string) => void;
     fetchContent: (callback: () => Promise<string>) => void;
     onContentSaved: () => void;
+    onContentChanged?: (content: string) => void;
 }
 
 const findModeByFilename = (filename: string) => {
@@ -179,7 +180,16 @@ const findModeByFilename = (filename: string) => {
     return undefined;
 };
 
-export default ({ style, initialContent, filename, mode, fetchContent, onContentSaved, onModeChanged }: Props) => {
+export default ({
+    style,
+    initialContent,
+    filename,
+    mode,
+    fetchContent,
+    onContentSaved,
+    onModeChanged,
+    onContentChanged,
+}: Props) => {
     const [editor, setEditor] = useState<CodeMirror.Editor>();
     const [searchQuery, setSearchQuery] = useState('');
     const [currentMatch, setCurrentMatch] = useState(0);
@@ -230,8 +240,25 @@ export default ({ style, initialContent, filename, mode, fetchContent, onContent
     }, [editor, mode]);
 
     useEffect(() => {
-        editor && editor.setValue(initialContent || '');
+        if (editor) {
+            editor.setValue(initialContent || '');
+            editor.clearHistory();
+        }
     }, [editor, initialContent]);
+
+    useEffect(() => {
+        if (!editor || !onContentChanged) return;
+
+        const onChange = (_instance: CodeMirror.Editor, change: CodeMirror.EditorChange) => {
+            if (change.origin !== 'setValue') {
+                onContentChanged(editor.getValue());
+            }
+        };
+
+        editor.on('change', onChange);
+
+        return () => editor.off('change', onChange);
+    }, [editor, onContentChanged]);
 
     const performSearch = useCallback(
         (query: string, direction: 'next' | 'prev' = 'next') => {

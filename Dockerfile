@@ -11,7 +11,7 @@ RUN corepack enable \
 
 # Stage 1:
 # Build the actual container with all of the needed PHP dependencies that will run the application.
-FROM --platform=$TARGETOS/$TARGETARCH php:8.1-fpm-alpine
+FROM --platform=$TARGETOS/$TARGETARCH php:8.2.36-fpm-alpine
 WORKDIR /app
 COPY . ./
 COPY --from=frontend-build /app/public/assets ./public/assets

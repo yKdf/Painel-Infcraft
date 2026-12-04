@@ -14,7 +14,7 @@ class LoginCheckpointControllerTest extends IntegrationTestCase
     /**
      * Basic test that a user can be signed in using their TOTP token and that
      * the `totp_authenticated_at` field in the database is updated to the login
-     * verification time.
+     * timestamp of the accepted token.
      */
     #[TestWith([null])]
     #[TestWith([-31])]
@@ -33,7 +33,9 @@ class LoginCheckpointControllerTest extends IntegrationTestCase
             'expires_at' => now()->addMinutes(5),
         ]);
 
-        $totp = $this->app->make(Google2FA::class)->getCurrentOtp(str_repeat('a', 16));
+        $authenticator = $this->app->make(Google2FA::class);
+        $timestamp = intdiv(now()->unix(), $authenticator->getKeyRegeneration());
+        $totp = $authenticator->oathTotp(str_repeat('a', 16), $timestamp);
 
         $this->withoutExceptionHandling()->postJson(route('auth.login-checkpoint', [
             'confirmation_token' => 'token',
@@ -45,7 +47,7 @@ class LoginCheckpointControllerTest extends IntegrationTestCase
             ->assertJsonPath('data.intended', '/')
             ->assertJsonPath('data.user.uuid', $user->uuid);
 
-        $this->assertEquals(now(), $user->refresh()->totp_authenticated_at);
+        $this->assertSame($timestamp * $authenticator->getKeyRegeneration(), $user->refresh()->totp_authenticated_at->unix());
 
         $this->assertAuthenticatedAs($user);
 

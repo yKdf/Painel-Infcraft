@@ -50,7 +50,7 @@ const StatusIndicatorBox = styled(GreyRowBox)<{ $status: ServerPowerState | unde
 
 export default ({ server, className }: { server: Server; className?: string }) => {
     const { data: stats, error } = useSWR(
-        ['server-resources', server.uuid],
+        server.status === 'suspended' || server.isNodeUnderMaintenance ? null : ['server-resources', server.uuid],
         () => getServerResourceUsage(server.uuid),
         {
             refreshInterval: 10000,

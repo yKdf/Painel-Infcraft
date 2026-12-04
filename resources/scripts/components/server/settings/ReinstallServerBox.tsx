@@ -11,6 +11,8 @@ import { Dialog } from '@/components/elements/dialog';
 
 export default () => {
     const uuid = ServerContext.useStoreState((state) => state.server.data!.uuid);
+    const skipScripts = ServerContext.useStoreState((state) => state.server.data!.skipScripts);
+    const status = ServerContext.useStoreState((state) => state.server.data!.status);
     const [modalVisible, setModalVisible] = useState(false);
     const { addFlash, clearFlashes } = useStoreActions((actions: Actions<ApplicationStore>) => actions.flashes);
 
@@ -35,6 +37,14 @@ export default () => {
     useEffect(() => {
         clearFlashes();
     }, []);
+
+    if (skipScripts && !['installing', 'install_failed', 'reinstall_failed'].includes(status ?? '')) {
+        return (
+            <TitledGreyBox title={'Reinstale o servidor'}>
+                <p css={tw`text-sm`}>A reinstalação está desativada porque este servidor ignora o script de instalação.</p>
+            </TitledGreyBox>
+        );
+    }
 
     return (
         <TitledGreyBox title={'Reinstale o servidor'} css={tw`relative`}>
